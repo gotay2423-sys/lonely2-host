@@ -150,8 +150,8 @@
 
       .kratos-crest-frame {
         position: relative;
-        width: 136px;
-        height: 136px;
+        width: 192px;
+        height: 192px;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -172,8 +172,8 @@
 
       .kratos-medallion {
         position: relative;
-        width: 126px;
-        height: 126px;
+        width: 180px;
+        height: 180px;
         border-radius: 50%;
         border: 3.5px solid var(--gow-gold);
         box-shadow: 
@@ -194,7 +194,6 @@
         object-fit: cover;
         display: block;
         filter: contrast(1.15) brightness(1.02) saturate(1.08);
-        transform: scale(1.02);
       }
 
       .kratos-medallion-glare {
@@ -209,7 +208,7 @@
       }
 
       .gow-title {
-        font-size: 48px;
+        font-size: 36px;
         font-weight: 900;
         letter-spacing: 6px;
         text-transform: uppercase;
@@ -259,6 +258,32 @@
         text-transform: uppercase;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(212, 175, 55, 0.08);
         color: var(--gow-gold-light);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        background: #64748b;
+        flex-shrink: 0;
+      }
+      .led-green { background: #00ffaa; box-shadow: 0 0 8px #00ffaa; }
+      .led-yellow { background: #f5d77f; box-shadow: 0 0 8px #f5d77f; }
+      .led-red { background: #e63946; box-shadow: 0 0 8px #e63946; }
+
+      .reset-chip {
+        cursor: pointer;
+        border-color: rgba(230, 57, 70, 0.55);
+        color: #fca5a5;
+        font-family: inherit;
+      }
+      .reset-chip:hover {
+        border-color: var(--gow-crimson-bright);
+        color: #ffffff;
       }
 
       .badge-fw {
@@ -482,7 +507,7 @@
 
       .payload-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
       }
 
@@ -821,6 +846,17 @@
         transform: translateX(18px);
         background: #ffffff;
       }
+
+      @media (max-width: 640px) {
+        body { padding: 14px 10px; }
+        .top-nav-hub { flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .nav-hub-link { padding: 6px 12px; font-size: 10px; letter-spacing: 1px; }
+        .gow-title { font-size: 30px; letter-spacing: 4px; }
+        .gow-subtitle { font-size: 11px; letter-spacing: 2.2px; white-space: nowrap; }
+        .terminal-bar { padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+        .terminal-title { font-size: 10px; letter-spacing: 0.8px; min-width: 0; }
+        .payload-grid { grid-template-columns: 1fr; }
+      }
     </style>
     <script src="src/main.js" defer></script>
   </head>
@@ -842,6 +878,7 @@
       <div class="top-nav-hub">
         <button type="button" id="glassToggleBtn" class="nav-hub-link glass-btn" title="Click to cycle background glass opacity: 25% Clear, 50% Balanced, 75% Deep, 95% Solid">&#9680; GLASS: 50%</button>
         <a href="https://lonely-host.duckdns.org/" class="nav-hub-link">&larr; LONELY HUB</a>
+        <a href="https://lonely-host.duckdns.org/ps5/" class="nav-hub-link">PS5 HOST &rarr;</a>
       </div>
 
       <!-- God of War Header Banner -->
@@ -866,6 +903,14 @@
         <div class="badge badge-fw" id="fwBadge">FW 9.00 &ndash; 12.02+</div>
         <div class="badge" id="hostStatus">EXPLOIT: READY (IDLE)</div>
         <div class="badge badge-elfldr" id="elfldrStatus">ELFLDR: WAITING</div>
+        <div class="badge" id="cacheChip" title="Click to cache for offline use" style="cursor: pointer;">
+          <span class="led" id="cacheLed"></span>
+          <span id="cacheText">CACHE OFFLINE</span>
+        </div>
+        <button type="button" class="badge reset-chip" id="resetCacheBtn" title="Reset offline cache and reload fresh">
+          <span class="led led-red" id="resetCacheLed"></span>
+          <span id="resetCacheText">RESET CACHE</span>
+        </button>
       </div>
 
       <!-- Action Run Button -->
@@ -1308,6 +1353,150 @@
           dropZone.classList.remove("drop-active");
           if (e.dataTransfer.files && e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
         });
+      })();
+
+      // Offline Cache System (Service Worker, Cache API & AppCache fallback)
+      (function() {
+        var cacheChip = document.getElementById("cacheChip");
+        var cacheLed = document.getElementById("cacheLed");
+        var cacheText = document.getElementById("cacheText");
+        var resetCacheBtn = document.getElementById("resetCacheBtn");
+        var resetCacheLed = document.getElementById("resetCacheLed");
+        var resetCacheText = document.getElementById("resetCacheText");
+        var con = document.getElementById("console");
+
+        function logCache(msg) {
+          if (con) {
+            con.append(msg + "\n");
+            con.scrollTop = con.scrollHeight;
+          }
+        }
+
+        function markCacheReady() {
+          if (cacheLed) cacheLed.className = "led led-green";
+          if (cacheText) cacheText.textContent = "CACHE: READY (OFFLINE)";
+        }
+
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.register("./sw.js").then(function(reg) {
+            if (reg.active) markCacheReady();
+            reg.addEventListener("updatefound", function() {
+              var worker = reg.installing;
+              if (!worker) return;
+              worker.addEventListener("statechange", function() {
+                if (worker.state === "installed" && navigator.serviceWorker.controller) {
+                  logCache("[+] Offline cache updated! Host is ready for offline use.");
+                  markCacheReady();
+                }
+              });
+            });
+          }).catch(function(e) {
+            console.warn("ServiceWorker registration:", e);
+          });
+        }
+
+        if (window.applicationCache) {
+          window.applicationCache.addEventListener("updateready", function() {
+            if (window.applicationCache.status === window.applicationCache.UPDATEREADY) {
+              window.applicationCache.swapCache();
+              logCache("[+] AppCache updated for offline use.");
+              markCacheReady();
+            }
+          });
+          if (window.applicationCache.status === window.applicationCache.IDLE) {
+            markCacheReady();
+          }
+        }
+
+        if (cacheChip) {
+          cacheChip.addEventListener("click", async function() {
+            logCache("[*] Initiating full offline cache download...");
+            if (cacheText) cacheText.textContent = "CACHING...";
+            if (cacheLed) cacheLed.className = "led led-yellow";
+
+            if ("caches" in window) {
+              try {
+                var cache = await caches.open("lonely2-ps4-v1.5-god-of-war");
+                var urls = [
+                  "./",
+                  "./index.html",
+                  "./gow_bg.jpg",
+                  "./kratos_crest.png",
+                  "./prestige.jpg",
+                  "./src/main.js",
+                  "./src/misc.js",
+                  "./src/thread.js",
+                  "./src/userland.js",
+                  "./src/kernel.js",
+                  "./src/lapse.js",
+                  "./src/worker.js",
+                  "./src/ps4/impl.js",
+                  "./src/ps4/payload.bin",
+                  "./payloads/nexHEN-ps4.elf"
+                ];
+                var count = 0;
+                for (var i = 0; i < urls.length; i++) {
+                  try {
+                    await cache.add(urls[i]);
+                    count++;
+                  } catch (_) {}
+                }
+                logCache("[+] Offline cache complete: " + count + "/" + urls.length + " core assets saved.");
+                markCacheReady();
+              } catch (err) {
+                logCache("[-] Caching failed: " + err.message);
+                if (cacheLed) cacheLed.className = "led led-red";
+                if (cacheText) cacheText.textContent = "CACHE FAILED";
+              }
+            } else {
+              logCache("[-] Browser Cache API not supported; using AppCache manifest.");
+            }
+          });
+        }
+
+        if (resetCacheBtn) {
+          resetCacheBtn.addEventListener("click", async function() {
+            if (resetCacheText) resetCacheText.textContent = "RESETTING...";
+            if (resetCacheLed) resetCacheLed.className = "led led-yellow";
+            logCache("[*] Clearing offline caches and service worker...");
+
+            try {
+              if ("caches" in window) {
+                var keys = await caches.keys();
+                for (var i = 0; i < keys.length; i++) {
+                  await caches.delete(keys[i]);
+                }
+              }
+              if ("serviceWorker" in navigator) {
+                var regs = await navigator.serviceWorker.getRegistrations();
+                for (var j = 0; j < regs.length; j++) {
+                  await regs[j].unregister();
+                }
+              }
+
+              var autoRunPref = null;
+              try { autoRunPref = localStorage.getItem("lonely2_auto_run"); } catch (_) {}
+              try { localStorage.clear(); } catch (_) {}
+              try { sessionStorage.clear(); } catch (_) {}
+              if (autoRunPref !== null) {
+                try { localStorage.setItem("lonely2_auto_run", autoRunPref); } catch (_) {}
+              }
+
+              if (resetCacheText) resetCacheText.textContent = "CLEARED!";
+              if (resetCacheLed) resetCacheLed.className = "led led-green";
+              logCache("[+] Cache cleared! Reloading fresh from server...");
+
+              setTimeout(function() {
+                var baseUrl = window.location.origin + window.location.pathname;
+                window.location.replace(baseUrl + "?nocache=" + Date.now());
+              }, 700);
+            } catch (err) {
+              logCache("[-] Failed to reset cache: " + err.message);
+              if (resetCacheText) resetCacheText.textContent = "RESET ERROR";
+              if (resetCacheLed) resetCacheLed.className = "led led-red";
+            }
+          });
+        }
       })();
     </script>
   </body>

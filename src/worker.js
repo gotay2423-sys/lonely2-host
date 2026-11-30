@@ -28,9 +28,6 @@ const api = {
       case 4:
         importScripts('ps4/impl.js');
         break;
-      case 5:
-        importScripts('ps5/impl.js');
-        break;
       default:
         throw new Error(`Unsupported console ${version.console}`);
     }
