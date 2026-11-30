@@ -152,13 +152,34 @@ async function post_jailbreak() {
   kview(sysent_661_addr).setBInt(8, sy_call, true);
   kview(sysent_661_addr).setUint32(0x2c, sy_thrcnt, true);
 
-  await load_bin();
+  logger.info('PS4 Kernel is fully unlocked and ready!');
+  logger.info('System is clean. Choose nexHEN or GoldHEN in the Armory below.');
+
+  if (typeof window.onJailbreakComplete === 'function') {
+    window.onJailbreakComplete();
+  } else if (typeof window.onElfldrReady === 'function') {
+    window.onElfldrReady();
+  }
 }
 
-async function load_bin() {
-  const bin_u8 = await load_file('src/ps4/payload.bin');
+async function load_bin(target = 'payloads/nexHEN.bin', name = 'nexHEN') {
+  return window.launchPayloadDirect(target, name);
+}
 
-  const size = bin_u8.length.alignUp(PAGE_SIZE);
+window.launchPayloadDirect = async function(data, name = 'Payload') {
+  let bin_u8 = data;
+  if (typeof data === 'string') {
+    bin_u8 = await load_file(data);
+  } else if (data instanceof ArrayBuffer) {
+    bin_u8 = new Uint8Array(data);
+  } else if (!(data instanceof Uint8Array)) {
+    throw new Error('Invalid payload data: expected ArrayBuffer, Uint8Array or file path');
+  }
+
+  logger.info(`[Launcher] Preparing ${name} (${bin_u8.length} bytes)...`);
+
+  const ps = (typeof PAGE_SIZE !== 'undefined') ? PAGE_SIZE : 0x4000;
+  const size = bin_u8.length.alignUp ? bin_u8.length.alignUp(ps) : Math.ceil(bin_u8.length / ps) * ps;
   const prot = PROT_READ | PROT_WRITE | PROT_EXEC;
   const flags = MAP_PRIVATE | MAP_ANONYMOUS;
 
@@ -168,27 +189,37 @@ async function load_bin() {
     throw new SyscallError(`Unable to map memory with size ${size} !!`);
   }
 
-  mem.copy(entry_addr, bin_u8.buffer.data(), bin_u8.length);
+  const src_addr = bin_u8.buffer.data().add(bin_u8.byteOffset);
+  mem.copy(entry_addr, src_addr, bin_u8.length);
 
   const pthread_addr_addr = mem.alloc(8);
 
   if (fn.pthread_create.invoke(pthread_addr_addr, 0, entry_addr, 0)) {
-    throw new Error('Unable to create bin thread !!');
+    throw new Error('Unable to create payload thread !!');
   }
 
   const pthread_addr = arw.view(pthread_addr_addr).getBInt(0, true);
   const pthread_id = arw.view(pthread_addr).getBInt(0, true);
 
-  logger.info(`Started elfldr daemon with thread id ${pthread_id} !!`);
-  logger.info('PS4 elfldr is now listening on port 9021!');
-  logger.info('System is clean. Ready for manual payload selection.');
-
+  logger.info(`[+] Launched ${name} with native thread TID ${pthread_id}!`);
   mem.free(pthread_addr_addr);
 
-  if (typeof window.onElfldrReady === 'function') {
-    window.onElfldrReady();
+  if (name.toLowerCase().indexOf('elfldr') !== -1) {
+    window.isElfldrRunning = true;
+    const elfldrStatus = document.getElementById('elfldrStatus');
+    if (elfldrStatus) {
+      elfldrStatus.textContent = 'ELFLDR: LISTENING (:9021)';
+      elfldrStatus.style.color = '#00f3ff';
+      elfldrStatus.style.borderColor = '#00f3ff';
+    }
+    logger.info('PS4 elfldr is now listening on port 9021 for remote PC connections!');
   }
-}
+
+  if (typeof window.showJbSuccessPopup === 'function') {
+    window.showJbSuccessPopup(`${name} Active &bull; Native Thread ${pthread_id}`);
+  }
+  return pthread_id;
+};
 
 const impl_map = {
   9: {

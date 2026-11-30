@@ -166,7 +166,7 @@ async function startExploit() {
 if (runBtn) {
   runBtn.addEventListener('click', () => {
     if (runBtn.textContent === 'JAILBROKEN') {
-      logger.info('System is already jailbroken. ELFLDR is listening on port 9021.');
+      logger.info('System is already jailbroken. Choose nexHEN or GoldHEN in the Armory below.');
       return;
     }
     if (runBtn.textContent === 'RETRY EXPLOIT') {

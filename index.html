@@ -902,7 +902,7 @@
       <div class="status-row">
         <div class="badge badge-fw" id="fwBadge">FW 9.00 &ndash; 12.02+</div>
         <div class="badge" id="hostStatus">EXPLOIT: READY (IDLE)</div>
-        <div class="badge badge-elfldr" id="elfldrStatus">ELFLDR: WAITING</div>
+        <div class="badge badge-elfldr" id="elfldrStatus">STATUS: READY</div>
         <div class="badge" id="cacheChip" title="Click to cache for offline use" style="cursor: pointer;">
           <span class="led" id="cacheLed"></span>
           <span id="cacheText">CACHE OFFLINE</span>
@@ -933,7 +933,7 @@
           <span class="dot dot-green"></span>
         </div>
         <div class="terminal-title">KRATOS @ MIDGARD // PS4 KERNEL DISPATCH</div>
-        <div class="terminal-port">PORT: 9021</div>
+        <div class="terminal-port">MODE: DIRECT IN-MEMORY</div>
       </div>
 
       <pre id="console">[i] Ready — click RUN EXPLOIT to start, or dispatch a payload below.
@@ -987,7 +987,7 @@
               <div class="p-name">nexHEN</div>
               <div class="p-desc">PS4 Homebrew Enabler &amp; Debug Settings</div>
             </div>
-            <button class="btn-send btn-featured" data-payload="nexHEN-ps4.elf">SEND</button>
+            <button class="btn-send btn-featured" data-payload="nexHEN.bin" data-name="nexHEN">SEND</button>
           </div>
 
           <div class="payload-card" data-realm="midgard">
@@ -996,16 +996,16 @@
               <div class="p-name">GoldHEN</div>
               <div class="p-desc">Homebrew Enabler, Debug Settings &amp; Plugin Loader</div>
             </div>
-            <button class="btn-send" data-payload="goldhen.bin">SEND</button>
+            <button class="btn-send" data-payload="goldhen.bin" data-name="GoldHEN">SEND</button>
           </div>
 
           <div class="payload-card" data-realm="alfheim">
             <div class="p-info">
               <span class="realm-tag frost">Alfheim &bull; Network</span>
               <div class="p-name">Remote Netcat Loader</div>
-              <div class="p-desc">Send payloads from PC via <code>nc &lt;PS4_IP&gt; 9021 &lt; payload.bin</code></div>
+              <div class="p-desc">Start port 9021 listener: <code>nc &lt;PS4_IP&gt; 9021 &lt; payload.bin</code></div>
             </div>
-            <button class="btn-send" data-action="netcat">INFO</button>
+            <button class="btn-send" data-payload="elfldr.bin" data-name="ELFLDR (Port 9021)">START</button>
           </div>
 
           <div class="payload-card" data-realm="niflheim">
@@ -1019,12 +1019,12 @@
         </div>
 
         <!-- Valkyrie Forge: Custom Payload Loader -->
-        <div class="custom-payload-box" id="customDropZone" title="Click or drop a payload to send directly to port 9021">
-          <input type="file" id="customFileInput" accept=".elf,.bin" style="display:none;">
+        <div class="custom-payload-box" id="customDropZone" title="Click or drop any .bin or .elf payload">
+          <input type="file" id="customFileInput" accept=".bin,.elf" style="display:none;">
           <div class="custom-drop-icon">&#9876;</div>
           <div class="custom-drop-title">VALKYRIE FORGE &bull; CUSTOM PAYLOAD LOADER</div>
-          <div class="custom-drop-subtitle">Drag &amp; drop any <b>.bin</b> or <b>.elf</b> file here, or <span class="drop-browse-link">Browse from Device</span></div>
-          <div class="custom-drop-status" id="customDropStatus">Ready to dispatch to 127.0.0.1:9021</div>
+          <div class="custom-drop-subtitle">Drag &amp; drop any <b>.bin</b> or <b>.elf</b> payload here, or <span class="drop-browse-link">Browse from Device</span></div>
+          <div class="custom-drop-status" id="customDropStatus">Ready for direct in-memory execution</div>
         </div>
       </div>
 
@@ -1040,19 +1040,21 @@
     </div>
 
     <script>
-      // Global hook when elfldr starts successfully
+      // Global hook when exploit completes successfully
+      window.isJailbroken = false;
       window.isElfldrReady = false;
-      window.onElfldrReady = function() {
+      window.onJailbreakComplete = function() {
+        window.isJailbroken = true;
         window.isElfldrReady = true;
         var hostStatus = document.getElementById('hostStatus');
         if (hostStatus) {
-          hostStatus.textContent = 'EXPLOIT: READY (CLEAN)';
+          hostStatus.textContent = 'EXPLOIT: READY (UNLOCKED)';
           hostStatus.style.color = '#00ffaa';
           hostStatus.style.borderColor = '#00ffaa';
         }
         var elfldrStatus = document.getElementById('elfldrStatus');
         if (elfldrStatus) {
-          elfldrStatus.textContent = 'ELFLDR: LISTENING (:9021)';
+          elfldrStatus.textContent = 'KERNEL: UNLOCKED';
           elfldrStatus.style.color = '#00f3ff';
           elfldrStatus.style.borderColor = '#00f3ff';
         }
@@ -1062,8 +1064,9 @@
           runBtn.classList.add('btn-success');
           runBtn.disabled = false;
         }
-        showJbSuccessPopup("Kernel Conquered &bull; Midgard Secured");
+        showJbSuccessPopup("Kernel Conquered &bull; Choose Payload Below");
       };
+      window.onElfldrReady = window.onJailbreakComplete;
 
       // Update FW badge if console is detected
       window.addEventListener('DOMContentLoaded', function() {
@@ -1285,18 +1288,15 @@
         });
       }
 
-      // Payload Card Click Handlers
+      // Payload Card Click Handlers (Direct Native In-Memory Execution)
       (function() {
         var buttons = document.querySelectorAll("#payloadGrid .btn-send");
         buttons.forEach(function(btn) {
           btn.addEventListener("click", function() {
             var payloadFile = btn.getAttribute("data-payload");
+            var payloadName = btn.getAttribute("data-name") || (payloadFile ? payloadFile.replace(/\.(bin|elf)$/i, '') : 'Payload');
             var action = btn.getAttribute("data-action");
 
-            if (action === "netcat") {
-              alert("Remote Netcat Payload Loader:\n\nSend any payload from your PC/phone using Netcat:\n\nnc <PS4_IP> 9021 < payload.bin\n\nOr use Valkyrie Forge below to load files directly in this browser!");
-              return;
-            }
             if (action === "klog") {
               alert("Kernel Logger is active:\n\nReal-time kernel events are streamed directly into the console above.");
               return;
@@ -1304,37 +1304,52 @@
 
             if (!payloadFile || btn.disabled) return;
 
-            if (!window.isElfldrReady) {
-              if (!confirm("Note: ELFLDR is not confirmed listening on port 9021 yet.\n\nDid you run the exploit? Click OK to attempt sending anyway, or Cancel to run the exploit first.")) {
-                return;
-              }
+            if (!window.isJailbroken) {
+              alert("Please click RUN EXPLOIT first so the kernel is unlocked before launching a payload!");
+              return;
             }
 
+            var origText = btn.textContent;
             btn.disabled = true;
-            btn.textContent = "SENDING...";
+            btn.textContent = "LAUNCHING...";
+
+            var con = document.getElementById("console");
+            if (con) {
+              con.append("[+] Fetching " + payloadName + " (" + payloadFile + ") from host...\n");
+              con.scrollTop = con.scrollHeight;
+            }
+
             fetch("./payloads/" + payloadFile, { cache: "no-store" })
               .then(function(res) {
                 if (!res.ok) throw new Error("HOST_FETCH_FAILED: HTTP " + res.status);
                 return res.arrayBuffer();
               })
               .then(function(buf) {
-                return dispatchBytesTo9021(new Uint8Array(buf), payloadFile);
+                if (typeof window.launchPayloadDirect === 'function') {
+                  return window.launchPayloadDirect(buf, payloadName);
+                } else {
+                  throw new Error("Direct Launcher not ready. Please run the exploit first.");
+                }
               })
-              .then(function() {
-                btn.textContent = "SENT";
+              .then(function(tid) {
+                btn.textContent = "ACTIVE";
+                if (con) {
+                  con.append("[+] " + payloadName + " is active in kernel (Thread TID: " + tid + ")!\n");
+                  con.scrollTop = con.scrollHeight;
+                }
                 setTimeout(function() {
-                  btn.textContent = "SEND";
+                  btn.textContent = origText;
                   btn.disabled = false;
                 }, 3000);
               })
               .catch(function(err) {
                 var msg = err && err.message ? err.message : String(err);
-                if (msg.indexOf("HOST_FETCH_FAILED") === 0) {
-                  alert("Payload '" + payloadFile + "' could not be loaded from host (" + msg + ").\n\nYou can also drop it into Valkyrie Forge below.");
-                } else {
-                  alert("Could not connect to ELFLDR on 127.0.0.1:9021 (" + msg + ").\n\nMake sure you click RUN EXPLOIT first so elfldr is listening on port 9021.");
+                if (con) {
+                  con.append("[-] Launch error: " + msg + "\n");
+                  con.scrollTop = con.scrollHeight;
                 }
-                btn.textContent = "SEND";
+                alert("Could not launch " + payloadName + ": " + msg);
+                btn.textContent = origText;
                 btn.disabled = false;
               });
           });
@@ -1350,6 +1365,11 @@
 
         function handleFile(file) {
           if (!file) return;
+          if (!window.isJailbroken) {
+            alert("Please click RUN EXPLOIT first before loading a payload!");
+            return;
+          }
+
           if (statusEl) statusEl.textContent = "Forging " + file.name + " (" + Math.round(file.size / 1024) + " KB)...";
           var con = document.getElementById("console");
           if (con) {
@@ -1359,15 +1379,28 @@
 
           var reader = new FileReader();
           reader.onload = function(e) {
-            var bytes = new Uint8Array(e.target.result);
-            if (statusEl) statusEl.textContent = "Dispatching " + file.name + " to 127.0.0.1:9021...";
-            dispatchBytesTo9021(bytes, file.name)
-              .then(function() {
-                if (statusEl) statusEl.textContent = "\u2694 " + file.name + " dispatched successfully!";
-              })
-              .catch(function(err) {
-                if (statusEl) statusEl.textContent = "Failed: " + err.message;
-              });
+            var buf = e.target.result;
+            if (typeof window.launchPayloadDirect === 'function') {
+              if (statusEl) statusEl.textContent = "Executing " + file.name + " in memory...";
+              window.launchPayloadDirect(buf, file.name)
+                .then(function(tid) {
+                  if (statusEl) statusEl.textContent = "\u2694 " + file.name + " active (TID " + tid + ")!";
+                  if (con) {
+                    con.append("[+] [Valkyrie Forge] " + file.name + " executed successfully (TID " + tid + ")!\n");
+                    con.scrollTop = con.scrollHeight;
+                  }
+                })
+                .catch(function(err) {
+                  var msg = err && err.message ? err.message : String(err);
+                  if (statusEl) statusEl.textContent = "Failed: " + msg;
+                  if (con) {
+                    con.append("[-] [Valkyrie Forge] Error: " + msg + "\n");
+                    con.scrollTop = con.scrollHeight;
+                  }
+                });
+            } else {
+              if (statusEl) statusEl.textContent = "Error: Direct launcher unavailable";
+            }
           };
           reader.onerror = function() {
             if (statusEl) statusEl.textContent = "Error reading file";
@@ -1384,7 +1417,9 @@
         dropZone.addEventListener("drop", function(e) {
           e.preventDefault();
           dropZone.classList.remove("drop-active");
-          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleFile(e.dataTransfer.files[0]);
+          }
         });
       })();
 
