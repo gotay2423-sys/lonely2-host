@@ -35,11 +35,17 @@ const logger = {
 };
 
 function setHostFailedStatus() {
+  exploitStarted = false;
   const hostStatus = document.getElementById('hostStatus');
   if (hostStatus) {
     hostStatus.textContent = 'EXPLOIT: FAILED';
     hostStatus.style.color = '#e63946';
     hostStatus.style.borderColor = '#e63946';
+  }
+  const btn = document.getElementById('runBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'RETRY EXPLOIT';
   }
 }
 
@@ -117,4 +123,89 @@ async function main() {
 }
 
 logger.init();
-main();
+
+const runBtn = document.getElementById('runBtn');
+const autoJbToggle = document.getElementById('autoJbToggle');
+let exploitStarted = false;
+
+async function startExploit() {
+  if (exploitStarted) return;
+  exploitStarted = true;
+
+  if (runBtn) {
+    runBtn.disabled = true;
+    runBtn.textContent = 'EXPLOITING...';
+    runBtn.classList.remove('btn-success');
+  }
+
+  const hostStatus = document.getElementById('hostStatus');
+  if (hostStatus) {
+    hostStatus.textContent = 'EXPLOIT: RUNNING...';
+    hostStatus.style.color = '#f5d77f';
+    hostStatus.style.borderColor = '#d4af37';
+  }
+
+  try {
+    await main();
+  } catch (err) {
+    exploitStarted = false;
+    logger.error(err && err.message ? err.message : String(err));
+    setHostFailedStatus();
+    if (runBtn) {
+      runBtn.disabled = false;
+      runBtn.textContent = 'RETRY EXPLOIT';
+    }
+  }
+}
+
+if (runBtn) {
+  runBtn.addEventListener('click', () => {
+    startExploit();
+  });
+}
+
+let autoRunTimer = null;
+let isAutoRun = false;
+try {
+  isAutoRun = localStorage.getItem('lonely2_auto_run') === '1';
+} catch (_) {}
+
+if (autoJbToggle) {
+  autoJbToggle.checked = isAutoRun;
+  autoJbToggle.addEventListener('change', (e) => {
+    const enabled = e.target.checked;
+    try {
+      localStorage.setItem('lonely2_auto_run', enabled ? '1' : '0');
+    } catch (_) {}
+    logger.info(enabled ? 'Auto-run enabled for future visits.' : 'Auto-run disabled.');
+  });
+}
+
+if (isAutoRun && runBtn && !runBtn.disabled) {
+  let countdown = 3;
+  logger.info(`Auto-run enabled. Starting in ${countdown}s... (Click button to cancel)`);
+  runBtn.textContent = `STARTING IN ${countdown}s (CANCEL)`;
+
+  const cancelAutoRun = () => {
+    if (autoRunTimer) {
+      clearInterval(autoRunTimer);
+      autoRunTimer = null;
+      runBtn.textContent = 'RUN EXPLOIT';
+      logger.info('Auto-run cancelled by user.');
+    }
+  };
+
+  runBtn.addEventListener('click', cancelAutoRun, { once: true });
+
+  autoRunTimer = setInterval(() => {
+    countdown--;
+    if (countdown > 0) {
+      runBtn.textContent = `STARTING IN ${countdown}s (CANCEL)`;
+    } else {
+      clearInterval(autoRunTimer);
+      autoRunTimer = null;
+      runBtn.removeEventListener('click', cancelAutoRun);
+      startExploit();
+    }
+  }, 1000);
+}

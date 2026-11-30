@@ -728,6 +728,99 @@
         text-transform: uppercase;
         text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
       }
+
+      /* Run Exploit Controls */
+      .controls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      #runBtn {
+        background: linear-gradient(180deg, #9b1111 0%, #5a0808 100%);
+        border: 2px solid var(--gow-gold);
+        color: #ffffff;
+        padding: 13px 34px;
+        border-radius: 30px;
+        font-size: 14px;
+        font-weight: 900;
+        letter-spacing: 2.5px;
+        cursor: pointer;
+        text-transform: uppercase;
+        box-shadow: 0 8px 26px rgba(192, 21, 21, 0.55), inset 0 0 14px rgba(212, 175, 55, 0.25);
+        transition: all 0.2s ease;
+      }
+
+      #runBtn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(230, 57, 70, 0.75), 0 0 18px rgba(212, 175, 55, 0.5);
+      }
+
+      #runBtn:disabled {
+        opacity: 0.8;
+        cursor: wait;
+      }
+
+      #runBtn.btn-success {
+        background: linear-gradient(180deg, #163824 0%, #0c1f14 100%);
+        border-color: #00ffaa;
+        color: #00ffaa;
+        box-shadow: 0 0 24px rgba(0, 255, 170, 0.45), inset 0 0 12px rgba(0, 255, 170, 0.2);
+      }
+
+      .auto-run-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .toggle-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: #cbd5e1;
+      }
+
+      .toggle-wrap input { display: none; }
+
+      .toggle-slider {
+        position: relative;
+        width: 38px;
+        height: 20px;
+        background: rgba(18, 22, 34, 0.9);
+        border: 1px solid var(--gow-border-gold);
+        border-radius: 20px;
+        transition: all 0.2s ease;
+      }
+
+      .toggle-slider::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--gow-gold-light);
+        transition: transform 0.2s ease;
+      }
+
+      .toggle-wrap input:checked + .toggle-slider {
+        background: rgba(192, 21, 21, 0.7);
+        border-color: var(--gow-crimson-bright);
+      }
+
+      .toggle-wrap input:checked + .toggle-slider::after {
+        transform: translateX(18px);
+        background: #ffffff;
+      }
     </style>
     <script src="src/main.js" defer></script>
   </head>
@@ -771,8 +864,20 @@
       <!-- Status Badges -->
       <div class="status-row">
         <div class="badge badge-fw" id="fwBadge">FW 9.00 &ndash; 12.02+</div>
-        <div class="badge" id="hostStatus">EXPLOIT: INITIALIZING...</div>
+        <div class="badge" id="hostStatus">EXPLOIT: READY (IDLE)</div>
         <div class="badge badge-elfldr" id="elfldrStatus">ELFLDR: WAITING</div>
+      </div>
+
+      <!-- Action Run Button -->
+      <div class="controls">
+        <button id="runBtn" tabindex="0">&#9876; RUN EXPLOIT &#9876;</button>
+        <div class="auto-run-bar">
+          <label class="toggle-wrap" title="Automatically run exploit on page load">
+            <input type="checkbox" id="autoJbToggle">
+            <span class="toggle-slider"></span>
+            <span class="toggle-text">AUTO-RUN ON LOAD</span>
+          </label>
+        </div>
       </div>
 
       <!-- Terminal Chrome Bar -->
@@ -786,7 +891,8 @@
         <div class="terminal-port">PORT: 9021</div>
       </div>
 
-      <pre id="console"></pre>
+      <pre id="console">[i] Ready — click RUN EXPLOIT to start, or dispatch a payload below.
+</pre>
 
       <!-- Armory of the Nine Realms Section -->
       <div class="payload-section" id="payloadSection">
@@ -947,6 +1053,12 @@
           elfldrStatus.textContent = 'ELFLDR: LISTENING (:9021)';
           elfldrStatus.style.color = '#00f3ff';
           elfldrStatus.style.borderColor = '#00f3ff';
+        }
+        var runBtn = document.getElementById('runBtn');
+        if (runBtn) {
+          runBtn.textContent = 'JAILBROKEN';
+          runBtn.classList.add('btn-success');
+          runBtn.disabled = false;
         }
         showJbSuccessPopup("Kernel Conquered &bull; Midgard Secured");
       };
