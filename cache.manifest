@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# Lonely Host PS4 Offline Cache v1.8 - Fix CORS preflight on 9021 & duplicate script reload
+# Lonely Host PS4 Offline Cache v1.9 - Fix nexHEN relocation table, PLT type 6 patch & raw bin ELF wrapper
 # 2026-11-30
 
 CACHE:
@@ -18,6 +18,7 @@ src/ps4/impl.js
 src/ps4/payload.bin
 payloads/nexHEN-ps4.elf
 payloads/goldhen.bin
+payloads/goldhen.elf
 
 NETWORK:
 *

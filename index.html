@@ -1041,7 +1041,9 @@
 
     <script>
       // Global hook when elfldr starts successfully
+      window.isElfldrReady = false;
       window.onElfldrReady = function() {
+        window.isElfldrReady = true;
         var hostStatus = document.getElementById('hostStatus');
         if (hostStatus) {
           hostStatus.textContent = 'EXPLOIT: READY (CLEAN)';
@@ -1180,17 +1182,70 @@
         }
       })();
 
+      // ELF Packaging Helper for Raw Flat Binaries (.bin -> ET_DYN ELF)
+      function wrapBinInElf(binU8) {
+        if (!binU8 || binU8.length < 4) return binU8;
+        // ELF magic \x7fELF
+        if (binU8[0] === 0x7f && binU8[1] === 0x45 && binU8[2] === 0x4c && binU8[3] === 0x46) {
+          return binU8;
+        }
+        // SELF magic \x4f\x15\x3d\x1d
+        if (binU8[0] === 0x4f && binU8[1] === 0x15 && binU8[2] === 0x3d && binU8[3] === 0x1d) {
+          return binU8;
+        }
+        var align = 0x1000;
+        var totalSize = align + binU8.length;
+        var out = new Uint8Array(totalSize);
+        var view = new DataView(out.buffer);
+
+        // Elf64_Ehdr (64 bytes)
+        out[0] = 0x7f; out[1] = 0x45; out[2] = 0x4c; out[3] = 0x46;
+        out[4] = 2; // 64-bit
+        out[5] = 1; // Little Endian
+        out[6] = 1; // Current ELF version
+        view.setUint16(16, 3, true); // ET_DYN (PIE)
+        view.setUint16(18, 0x3e, true); // x86_64
+        view.setUint32(20, 1, true); // e_version
+        view.setUint32(24, align, true); // e_entry low 32
+        view.setUint32(28, 0, true);     // e_entry high 32
+        view.setUint32(32, 64, true);    // e_phoff low 32
+        view.setUint32(36, 0, true);     // e_phoff high 32
+        view.setUint16(52, 64, true);    // e_ehsize
+        view.setUint16(54, 56, true);    // e_phentsize
+        view.setUint16(56, 1, true);     // e_phnum = 1
+
+        // Elf64_Phdr (offset 64)
+        view.setUint32(64, 1, true); // PT_LOAD
+        view.setUint32(68, 7, true); // PF_R | PF_W | PF_X
+        view.setUint32(72, 0, true); // p_offset = 0
+        view.setUint32(76, 0, true);
+        view.setUint32(80, 0, true); // p_vaddr = 0
+        view.setUint32(84, 0, true);
+        view.setUint32(88, 0, true); // p_paddr = 0
+        view.setUint32(92, 0, true);
+        view.setUint32(96, totalSize, true); // p_filesz low 32
+        view.setUint32(100, Math.floor(totalSize / 0x100000000), true);
+        view.setUint32(104, totalSize, true); // p_memsz low 32
+        view.setUint32(108, Math.floor(totalSize / 0x100000000), true);
+        view.setUint32(112, align, true); // p_align = 0x1000
+        view.setUint32(116, 0, true);
+
+        out.set(binU8, align);
+        return out;
+      }
+
       // Payload Dispatcher to Port 9021
       function dispatchBytesTo9021(bytes, name) {
         return new Promise(function(resolve, reject) {
           var con = document.getElementById("console");
+          var payloadBytes = wrapBinInElf(bytes);
           if (con) {
-            con.append("[+] Dispatching " + name + " (" + bytes.length + " bytes) to ELFLDR on port 9021...\n");
+            con.append("[+] Dispatching " + name + " (" + payloadBytes.length + " bytes) to ELFLDR on port 9021...\n");
             con.scrollTop = con.scrollHeight;
           }
           var xhr = new XMLHttpRequest();
           xhr.open("POST", "http://127.0.0.1:9021/", true);
-          xhr.timeout = 10000;
+          xhr.timeout = 15000;
           xhr.onload = function() {
             if (xhr.status >= 400) {
               var errText = "ELFLDR rejected " + name + " (HTTP " + xhr.status + ")";
@@ -1222,7 +1277,8 @@
             }
             reject(new Error("Timeout"));
           };
-          xhr.send(bytes);
+          var sendBuf = (payloadBytes && payloadBytes.buffer instanceof ArrayBuffer) ? payloadBytes.buffer : payloadBytes;
+          xhr.send(sendBuf);
         });
       }
 
@@ -1244,6 +1300,12 @@
             }
 
             if (!payloadFile || btn.disabled) return;
+
+            if (!window.isElfldrReady) {
+              if (!confirm("Note: ELFLDR is not confirmed listening on port 9021 yet.\n\nDid you run the exploit? Click OK to attempt sending anyway, or Cancel to run the exploit first.")) {
+                return;
+              }
+            }
 
             btn.disabled = true;
             btn.textContent = "SENDING...";
