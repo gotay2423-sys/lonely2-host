@@ -1200,6 +1200,7 @@ async function exploit_main() {
 
     logger.info('Corrupted context cleanup completed !!');
   } finally {
+    stop_race_worker();
     try {
       cleanup();
     } catch (cleanup_err) {

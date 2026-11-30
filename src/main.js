@@ -1,5 +1,6 @@
 const logger = {
-  verbose: true, // enable for debug logs
+  verbose: false, // disable debug spam during exploit races
+  _scrollScheduled: false,
 
   init() {
     this.console = document.getElementById('console');
@@ -17,9 +18,30 @@ const logger = {
     if (!this.console) return;
 
     this.console.append(`${prefix} ${String(msg).replace(/\n/g, `\n${prefix} `)}\n`);
-    this.console.scrollTop = this.console.scrollHeight;
+    if (!this._scrollScheduled) {
+      this._scrollScheduled = true;
+      const con = this.console;
+      const flushScroll = () => {
+        this._scrollScheduled = false;
+        con.scrollTop = con.scrollHeight;
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(flushScroll);
+      } else {
+        setTimeout(flushScroll, 16);
+      }
+    }
   },
 };
+
+function setHostFailedStatus() {
+  const hostStatus = document.getElementById('hostStatus');
+  if (hostStatus) {
+    hostStatus.textContent = 'EXPLOIT: FAILED';
+    hostStatus.style.color = '#e63946';
+    hostStatus.style.borderColor = '#e63946';
+  }
+}
 
 window.onerror = function (message, source, line, column, error) {
   let msg = message;
@@ -31,6 +53,7 @@ window.onerror = function (message, source, line, column, error) {
   }
 
   logger.error(msg);
+  setHostFailedStatus();
   return true;
 };
 
@@ -44,6 +67,7 @@ window.onunhandledrejection = function (event) {
   }
 
   logger.error(msg);
+  setHostFailedStatus();
 };
 
 function load_script(src) {
