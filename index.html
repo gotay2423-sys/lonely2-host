@@ -999,15 +999,6 @@
             <button class="btn-send" data-payload="goldhen.bin">SEND</button>
           </div>
 
-          <div class="payload-card" data-realm="midgard">
-            <div class="p-info">
-              <span class="realm-tag crimson">Midgard &bull; System</span>
-              <div class="p-name">App2USB &amp; Backup</div>
-              <div class="p-desc">Move installed games and save data to external USB storage</div>
-            </div>
-            <button class="btn-send" data-payload="app2usb.bin">SEND</button>
-          </div>
-
           <div class="payload-card" data-realm="alfheim">
             <div class="p-info">
               <span class="realm-tag frost">Alfheim &bull; Network</span>
@@ -1017,24 +1008,6 @@
             <button class="btn-send" data-action="netcat">INFO</button>
           </div>
 
-          <div class="payload-card" data-realm="alfheim">
-            <div class="p-info">
-              <span class="realm-tag frost">Alfheim &bull; Network</span>
-              <div class="p-name">FTP Server</div>
-              <div class="p-desc">High-speed FTP server daemon for full filesystem access (Port 2121 / 1337)</div>
-            </div>
-            <button class="btn-send" data-payload="ftp.bin">SEND</button>
-          </div>
-
-          <div class="payload-card" data-realm="alfheim">
-            <div class="p-info">
-              <span class="realm-tag frost">Alfheim &bull; Network</span>
-              <div class="p-name">WebSrv File Manager</div>
-              <div class="p-desc">Web-based local file manager and payload dispatcher</div>
-            </div>
-            <button class="btn-send" data-payload="websrv.bin">SEND</button>
-          </div>
-
           <div class="payload-card" data-realm="niflheim">
             <div class="p-info">
               <span class="realm-tag">Niflheim &bull; Debug</span>
@@ -1042,24 +1015,6 @@
               <div class="p-desc">Stream live kernel and system exploit logs to console</div>
             </div>
             <button class="btn-send" data-action="klog">STREAM</button>
-          </div>
-
-          <div class="payload-card" data-realm="niflheim">
-            <div class="p-info">
-              <span class="realm-tag">Niflheim &bull; Debug</span>
-              <div class="p-name">Disable Updates</div>
-              <div class="p-desc">Creates update block markers to prevent accidental firmware updates</div>
-            </div>
-            <button class="btn-send" data-payload="disable_updates.bin">SEND</button>
-          </div>
-
-          <div class="payload-card" data-realm="niflheim">
-            <div class="p-info">
-              <span class="realm-tag">Niflheim &bull; Debug</span>
-              <div class="p-name">Reboot / Standby</div>
-              <div class="p-desc">Safely reboot the PlayStation 4 or enter standby mode</div>
-            </div>
-            <button class="btn-send" data-payload="reboot.bin">SEND</button>
           </div>
         </div>
 
@@ -1355,7 +1310,7 @@
         });
       })();
 
-      // Offline Cache System (Service Worker, Cache API & AppCache fallback)
+      // Offline Cache System (PS4 AppCache + Cleanup of old Service Workers to save WebKit RAM)
       (function() {
         var cacheChip = document.getElementById("cacheChip");
         var cacheLed = document.getElementById("cacheLed");
@@ -1377,22 +1332,20 @@
           if (cacheText) cacheText.textContent = "CACHE: READY (OFFLINE)";
         }
 
+        // Unregister any old Service Worker & CacheStorage to keep PS4 WebKit memory free
         if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("./sw.js").then(function(reg) {
-            if (reg.active) markCacheReady();
-            reg.addEventListener("updatefound", function() {
-              var worker = reg.installing;
-              if (!worker) return;
-              worker.addEventListener("statechange", function() {
-                if (worker.state === "installed" && navigator.serviceWorker.controller) {
-                  logCache("[+] Offline cache updated! Host is ready for offline use.");
-                  markCacheReady();
-                }
-              });
-            });
-          }).catch(function(e) {
-            console.warn("ServiceWorker registration:", e);
-          });
+          navigator.serviceWorker.getRegistrations().then(function(regs) {
+            for (var i = 0; i < regs.length; i++) {
+              regs[i].unregister();
+            }
+          }).catch(function() {});
+        }
+        if ("caches" in window) {
+          caches.keys().then(function(keys) {
+            for (var i = 0; i < keys.length; i++) {
+              caches.delete(keys[i]);
+            }
+          }).catch(function() {});
         }
 
         if (window.applicationCache) {
@@ -1403,53 +1356,32 @@
               markCacheReady();
             }
           });
+          window.applicationCache.addEventListener("cached", function() {
+            logCache("[+] Offline AppCache saved.");
+            markCacheReady();
+          });
+          window.applicationCache.addEventListener("noupdate", function() {
+            markCacheReady();
+          });
           if (window.applicationCache.status === window.applicationCache.IDLE) {
             markCacheReady();
           }
         }
 
         if (cacheChip) {
-          cacheChip.addEventListener("click", async function() {
-            logCache("[*] Initiating full offline cache download...");
-            if (cacheText) cacheText.textContent = "CACHING...";
-            if (cacheLed) cacheLed.className = "led led-yellow";
-
-            if ("caches" in window) {
+          cacheChip.addEventListener("click", function() {
+            if (window.applicationCache) {
               try {
-                var cache = await caches.open("lonely2-ps4-v1.5-god-of-war");
-                var urls = [
-                  "./",
-                  "./index.html",
-                  "./gow_bg.jpg",
-                  "./kratos_crest.png",
-                  "./prestige.jpg",
-                  "./src/main.js",
-                  "./src/misc.js",
-                  "./src/thread.js",
-                  "./src/userland.js",
-                  "./src/kernel.js",
-                  "./src/lapse.js",
-                  "./src/worker.js",
-                  "./src/ps4/impl.js",
-                  "./src/ps4/payload.bin",
-                  "./payloads/nexHEN-ps4.elf"
-                ];
-                var count = 0;
-                for (var i = 0; i < urls.length; i++) {
-                  try {
-                    await cache.add(urls[i]);
-                    count++;
-                  } catch (_) {}
-                }
-                logCache("[+] Offline cache complete: " + count + "/" + urls.length + " core assets saved.");
-                markCacheReady();
+                if (cacheText) cacheText.textContent = "CHECKING...";
+                if (cacheLed) cacheLed.className = "led led-yellow";
+                window.applicationCache.update();
+                logCache("[*] Checking AppCache manifest for updates...");
               } catch (err) {
-                logCache("[-] Caching failed: " + err.message);
-                if (cacheLed) cacheLed.className = "led led-red";
-                if (cacheText) cacheText.textContent = "CACHE FAILED";
+                logCache("[i] AppCache status: " + (window.applicationCache.status || "ready"));
+                markCacheReady();
               }
             } else {
-              logCache("[-] Browser Cache API not supported; using AppCache manifest.");
+              logCache("[i] AppCache is only active on PS4 WebKit.");
             }
           });
         }

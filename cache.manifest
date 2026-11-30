@@ -1,6 +1,6 @@
 CACHE MANIFEST
-# Lonely Host PS4 Offline Cache v1.5 - Service Worker, Cache Reset & UI Polish
-# 2026-11-29
+# Lonely Host PS4 Offline Cache v1.6 - GoldHEN, Memory Optimization, AppCache-Only
+# 2026-11-30
 
 CACHE:
 index.html
@@ -17,6 +17,7 @@ src/worker.js
 src/ps4/impl.js
 src/ps4/payload.bin
 payloads/nexHEN-ps4.elf
+payloads/goldhen.bin
 
 NETWORK:
 *
