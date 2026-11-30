@@ -1257,6 +1257,9 @@
               return;
             }
             if (con) {
+              if (xhr.responseText && xhr.responseText.trim()) {
+                con.append("[elfldr] " + xhr.responseText.trim().replace(/\n/g, "\n[elfldr] ") + "\n");
+              }
               con.append("[+] Successfully delivered " + name + " to ELFLDR on port 9021!\n");
               con.scrollTop = con.scrollHeight;
             }
