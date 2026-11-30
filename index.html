@@ -981,6 +981,7 @@
 
         <!-- Payload Grid -->
         <div class="payload-grid" id="payloadGrid">
+          <!-- Midgard (System) -->
           <div class="payload-card card-featured" data-realm="midgard">
             <div class="p-info">
               <span class="realm-tag crimson">Midgard &bull; System</span>
@@ -999,6 +1000,79 @@
             <button class="btn-send" data-payload="goldhen.bin" data-name="GoldHEN">SEND</button>
           </div>
 
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">Disable Updates</div>
+              <div class="p-desc">Permanently blocks automatic PS4 system software updates</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-disable-updates.bin" data-name="Disable Updates">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">Enable Updates</div>
+              <div class="p-desc">Restores standard PS4 system software update checks</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-enable-updates.bin" data-name="Enable Updates">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">Database Backup</div>
+              <div class="p-desc">Backs up App DB, user licenses, and system configs to USB</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-backup.bin" data-name="Backup DB">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">Database Restore</div>
+              <div class="p-desc">Restores database, licenses, and saves from USB backup</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-restore.bin" data-name="Restore DB">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">History Blocker</div>
+              <div class="p-desc">Prevents browser from hoarding and reopening past exploit pages</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-history-blocker.bin" data-name="History Blocker">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">App2USB</div>
+              <div class="p-desc">Moves installed games and homebrew packages to external USB</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-app2usb.bin" data-name="App2USB">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">RIF Renamer</div>
+              <div class="p-desc">Renames fake RIFs to free RIF licenses for HEN compatibility</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-rif-renamer.bin" data-name="RIF Renamer">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="midgard">
+            <div class="p-info">
+              <span class="realm-tag crimson">Midgard &bull; System</span>
+              <div class="p-name">Exit IDU Mode</div>
+              <div class="p-desc">Disables Individual Demonstration Unit kiosk mode and reboots</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-exit-idu.bin" data-name="Exit IDU">SEND</button>
+          </div>
+
+          <!-- Alfheim (Network) -->
           <div class="payload-card" data-realm="alfheim">
             <div class="p-info">
               <span class="realm-tag frost">Alfheim &bull; Network</span>
@@ -1008,6 +1082,34 @@
             <button class="btn-send" data-payload="elfldr.bin" data-name="ELFLDR (Port 9021)">START</button>
           </div>
 
+          <div class="payload-card" data-realm="alfheim">
+            <div class="p-info">
+              <span class="realm-tag frost">Alfheim &bull; Network</span>
+              <div class="p-name">FTP Server</div>
+              <div class="p-desc">High-speed full filesystem FTP access on port 2121 / 1337</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-ftp.bin" data-name="FTP Server">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="alfheim">
+            <div class="p-info">
+              <span class="realm-tag frost">Alfheim &bull; Network</span>
+              <div class="p-name">PS4 Websrv</div>
+              <div class="p-desc">Embedded HTTP server on port 80 for remote payload dispatch</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-websrv.bin" data-name="PS4 Websrv">SEND</button>
+          </div>
+
+          <!-- Niflheim (Debug) -->
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">PS4Debug-NG v1.3.4</div>
+              <div class="p-desc">Next-Gen live memory debugger &amp; breakpoint daemon on port 744</div>
+            </div>
+            <button class="btn-send" data-payload="ps4debug-ng_v1.3.4.bin" data-name="PS4Debug-NG">SEND</button>
+          </div>
+
           <div class="payload-card" data-realm="niflheim">
             <div class="p-info">
               <span class="realm-tag">Niflheim &bull; Debug</span>
@@ -1015,6 +1117,69 @@
               <div class="p-desc">Stream live kernel and system exploit logs to console</div>
             </div>
             <button class="btn-send" data-action="klog">STREAM</button>
+          </div>
+
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">Kernel Dumper</div>
+              <div class="p-desc">Dumps uncompressed FreeBSD kernel image to USB drive</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-kernel-dumper.bin" data-name="Kernel Dumper">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">Module Dumper</div>
+              <div class="p-desc">Dumps decrypted /system and /system_ex PRX modules to USB</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-module-dumper.bin" data-name="Module Dumper">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">WebRTE Trainer</div>
+              <div class="p-desc">Web Realtime Trainer Engine for game cheats and memory hacks</div>
+            </div>
+            <button class="btn-send" data-payload="WebRTE.bin" data-name="WebRTE">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">Permanent UART</div>
+              <div class="p-desc">Enables persistent motherboard hardware UART serial debug port</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-permanent-uart.bin" data-name="Permanent UART">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">Southbridge Detector</div>
+              <div class="p-desc">Identifies console Southbridge revision (Aeolia / Belize)</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-southbridge-detector.bin" data-name="Southbridge Detector">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">PUP Decrypt</div>
+              <div class="p-desc">Decrypts PlayStation Update Package system binaries to USB</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-pup-decrypt.bin" data-name="PUP Decrypt">SEND</button>
+          </div>
+
+          <div class="payload-card" data-realm="niflheim">
+            <div class="p-info">
+              <span class="realm-tag">Niflheim &bull; Debug</span>
+              <div class="p-name">Disable ASLR</div>
+              <div class="p-desc">Disables Address Space Layout Randomization for memory hacking</div>
+            </div>
+            <button class="btn-send" data-payload="ps4-disable-aslr.bin" data-name="Disable ASLR">SEND</button>
           </div>
         </div>
 
@@ -1068,23 +1233,67 @@
       };
       window.onElfldrReady = window.onJailbreakComplete;
 
-      // Update FW badge if console is detected
+      // Update FW badge if console is detected & probe active payload daemons
       window.addEventListener('DOMContentLoaded', function() {
         try {
           var ua = navigator.userAgent;
-          var match = /PlayStation\s+(\d+)[/ ](\d+)\.(\d+)/.exec(ua);
-          if (match) {
-            var con = match[1];
-            var maj = match[2];
-            var min = parseInt(match[3], 16).toString(16).padStart(2, '0');
-            var fwEl = document.getElementById('fwBadge');
-            if (fwEl) {
-              fwEl.textContent = 'PS' + con + ' FW ' + maj + '.' + min + ' (SUPPORTED)';
+          var isPS4 = ua.indexOf("PlayStation 4") !== -1;
+          var fwEl = document.getElementById('fwBadge');
+          if (isPS4 && fwEl) {
+            var match = ua.match(/PlayStation 4\/([0-9.]+)/);
+            var fwVer = match ? match[1] : null;
+            if (!fwVer) {
+              var start = ua.indexOf('5.0 (') + 19;
+              var end = ua.indexOf(') Apple');
+              if (start > 18 && end > start) {
+                fwVer = ua.substring(start, end).replace("layStation 4/", "").trim();
+              }
+            }
+            if (fwVer) {
+              fwEl.textContent = 'PS4 FW ' + fwVer + ' (SUPPORTED)';
+              fwEl.style.color = '#00ffaa';
+              fwEl.style.borderColor = '#00ffaa';
+            } else {
+              fwEl.textContent = 'PS4 CONSOLE (SUPPORTED)';
               fwEl.style.color = '#00ffaa';
               fwEl.style.borderColor = '#00ffaa';
             }
           }
         } catch(e) {}
+
+        // Probe for active daemons in case system was already jailbroken
+        setTimeout(function() {
+          probePort(9021, 1500).then(function(active9021) {
+            if (active9021) {
+              window.isElfldrReady = true;
+              window.isJailbroken = true;
+              var elfldrStatus = document.getElementById('elfldrStatus');
+              if (elfldrStatus) {
+                elfldrStatus.textContent = 'ELFLDR: LISTENING (:9021)';
+                elfldrStatus.style.color = '#00f3ff';
+                elfldrStatus.style.borderColor = '#00f3ff';
+              }
+              var hostStatus = document.getElementById('hostStatus');
+              if (hostStatus && hostStatus.textContent.indexOf('RUNNING') === -1) {
+                hostStatus.textContent = 'EXPLOIT: READY (UNLOCKED)';
+                hostStatus.style.color = '#00ffaa';
+                hostStatus.style.borderColor = '#00ffaa';
+              }
+            } else {
+              probePort(9090, 1500).then(function(active9090) {
+                if (active9090) {
+                  window.isJailbroken = true;
+                  var hostStatus = document.getElementById('hostStatus');
+                  if (hostStatus && hostStatus.textContent.indexOf('RUNNING') === -1) {
+                    hostStatus.textContent = 'BINLOADER: ACTIVE (:9090)';
+                    hostStatus.style.color = '#00ffaa';
+                    hostStatus.style.borderColor = '#00ffaa';
+                  }
+                }
+              });
+            }
+          });
+        }, 1000);
       });
 
       // God of War Favor Success Notification Popup
@@ -1237,6 +1446,23 @@
         return out;
       }
 
+      // Port Probing Helper (ELFLDR on 9021, GoldHEN/nexHEN on 9090)
+      function probePort(port, timeoutMs) {
+        return new Promise(function(resolve) {
+          var xhr = new XMLHttpRequest();
+          xhr.open("GET", "http://127.0.0.1:" + port + "/", true);
+          xhr.timeout = timeoutMs || 1500;
+          xhr.onload = function() { resolve(true); };
+          xhr.onerror = function() { resolve(false); };
+          xhr.ontimeout = function() { resolve(false); };
+          try {
+            xhr.send();
+          } catch(e) {
+            resolve(false);
+          }
+        });
+      }
+
       // Payload Dispatcher to Port 9021
       function dispatchBytesTo9021(bytes, name) {
         return new Promise(function(resolve, reject) {
@@ -1267,7 +1493,7 @@
               con.scrollTop = con.scrollHeight;
             }
             showJbSuccessPopup(name + " Dispatched &bull; Payload Active");
-            resolve();
+            resolve("elfldr-9021");
           };
           xhr.onerror = function() {
             if (con) {
@@ -1281,14 +1507,90 @@
               con.append("[-] Port 9021 connection timed out.\n");
               con.scrollTop = con.scrollHeight;
             }
-            reject(new Error("Timeout"));
+            reject(new Error("Timeout on port 9021"));
           };
           var sendBuf = (payloadBytes && payloadBytes.buffer instanceof ArrayBuffer) ? payloadBytes.buffer : payloadBytes;
           xhr.send(sendBuf);
         });
       }
 
-      // Payload Card Click Handlers (Direct Native In-Memory Execution)
+      // Payload Dispatcher to Port 9090 (GoldHEN / nexHEN Binloader)
+      function dispatchBytesTo9090(bytes, name) {
+        return new Promise(function(resolve, reject) {
+          var con = document.getElementById("console");
+          if (con) {
+            con.append("[+] Dispatching " + name + " (" + bytes.length + " bytes) to Binloader on port 9090...\n");
+            con.scrollTop = con.scrollHeight;
+          }
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", "http://127.0.0.1:9090/", true);
+          xhr.timeout = 10000;
+          xhr.onload = function() {
+            if (xhr.status === 200 || xhr.status === 202) {
+              if (con) {
+                con.append("[+] Successfully delivered " + name + " to Binloader on port 9090!\n");
+                con.scrollTop = con.scrollHeight;
+              }
+              showJbSuccessPopup(name + " Dispatched &bull; Binloader Active");
+              resolve("binloader-9090");
+            } else {
+              var errText = "Binloader on port 9090 rejected " + name + " (HTTP " + xhr.status + ")";
+              if (con) con.append("[-] " + errText + "\n");
+              reject(new Error(errText));
+            }
+          };
+          xhr.onerror = function() {
+            reject(new Error("Failed to connect to Binloader on port 9090"));
+          };
+          xhr.ontimeout = function() {
+            reject(new Error("Binloader port 9090 connection timed out"));
+          };
+          var sendBuf = (bytes && bytes.buffer instanceof ArrayBuffer) ? bytes.buffer : bytes;
+          xhr.send(sendBuf);
+        });
+      }
+
+      // Universal Multi-Route Payload Dispatcher
+      async function executeOrDispatchPayload(buf, name) {
+        var con = document.getElementById("console");
+        var bytes = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf);
+
+        // Route 1: Native In-Memory Execution (Direct kernel thread injection on-console)
+        if (typeof window.launchPayloadDirect === 'function' && window.isJailbroken) {
+          if (con) {
+            con.append("[+] Launching " + name + " via direct in-memory kernel execution...\n");
+            con.scrollTop = con.scrollHeight;
+          }
+          return window.launchPayloadDirect(buf, name);
+        }
+
+        // Route 2: ELFLDR Port 9021 (REST ELF payload runner)
+        var is9021Ready = await probePort(9021, 1200);
+        if (is9021Ready) {
+          if (con) {
+            con.append("[+] ELFLDR detected on port 9021! Dispatching payload...\n");
+            con.scrollTop = con.scrollHeight;
+          }
+          window.isJailbroken = true;
+          window.isElfldrReady = true;
+          return dispatchBytesTo9021(bytes, name);
+        }
+
+        // Route 3: GoldHEN / nexHEN Binloader on Port 9090
+        var is9090Ready = await probePort(9090, 1200);
+        if (is9090Ready) {
+          if (con) {
+            con.append("[+] Binloader detected on port 9090! Dispatching binary...\n");
+            con.scrollTop = con.scrollHeight;
+          }
+          window.isJailbroken = true;
+          return dispatchBytesTo9090(bytes, name);
+        }
+
+        throw new Error("PS4 Kernel is locked. Please click RUN EXPLOIT first to unlock the system!");
+      }
+
+      // Payload Card Click Handlers (Universal Multi-Route Execution)
       (function() {
         var buttons = document.querySelectorAll("#payloadGrid .btn-send");
         buttons.forEach(function(btn) {
@@ -1303,11 +1605,6 @@
             }
 
             if (!payloadFile || btn.disabled) return;
-
-            if (!window.isJailbroken) {
-              alert("Please click RUN EXPLOIT first so the kernel is unlocked before launching a payload!");
-              return;
-            }
 
             var origText = btn.textContent;
             btn.disabled = true;
@@ -1325,16 +1622,12 @@
                 return res.arrayBuffer();
               })
               .then(function(buf) {
-                if (typeof window.launchPayloadDirect === 'function') {
-                  return window.launchPayloadDirect(buf, payloadName);
-                } else {
-                  throw new Error("Direct Launcher not ready. Please run the exploit first.");
-                }
+                return executeOrDispatchPayload(buf, payloadName);
               })
               .then(function(tid) {
                 btn.textContent = "ACTIVE";
                 if (con) {
-                  con.append("[+] " + payloadName + " is active in kernel (Thread TID: " + tid + ")!\n");
+                  con.append("[+] " + payloadName + " is active in kernel (" + (tid || "Delivered") + ")!\n");
                   con.scrollTop = con.scrollHeight;
                 }
                 setTimeout(function() {
@@ -1365,10 +1658,6 @@
 
         function handleFile(file) {
           if (!file) return;
-          if (!window.isJailbroken) {
-            alert("Please click RUN EXPLOIT first before loading a payload!");
-            return;
-          }
 
           if (statusEl) statusEl.textContent = "Forging " + file.name + " (" + Math.round(file.size / 1024) + " KB)...";
           var con = document.getElementById("console");
@@ -1380,27 +1669,24 @@
           var reader = new FileReader();
           reader.onload = function(e) {
             var buf = e.target.result;
-            if (typeof window.launchPayloadDirect === 'function') {
-              if (statusEl) statusEl.textContent = "Executing " + file.name + " in memory...";
-              window.launchPayloadDirect(buf, file.name)
-                .then(function(tid) {
-                  if (statusEl) statusEl.textContent = "\u2694 " + file.name + " active (TID " + tid + ")!";
-                  if (con) {
-                    con.append("[+] [Valkyrie Forge] " + file.name + " executed successfully (TID " + tid + ")!\n");
-                    con.scrollTop = con.scrollHeight;
-                  }
-                })
-                .catch(function(err) {
-                  var msg = err && err.message ? err.message : String(err);
-                  if (statusEl) statusEl.textContent = "Failed: " + msg;
-                  if (con) {
-                    con.append("[-] [Valkyrie Forge] Error: " + msg + "\n");
-                    con.scrollTop = con.scrollHeight;
-                  }
-                });
-            } else {
-              if (statusEl) statusEl.textContent = "Error: Direct launcher unavailable";
-            }
+            if (statusEl) statusEl.textContent = "Dispatching " + file.name + "...";
+            executeOrDispatchPayload(buf, file.name)
+              .then(function(tid) {
+                if (statusEl) statusEl.textContent = "\u2694 " + file.name + " active (" + (tid || "Delivered") + ")!";
+                if (con) {
+                  con.append("[+] [Valkyrie Forge] " + file.name + " active (" + (tid || "Delivered") + ")!\n");
+                  con.scrollTop = con.scrollHeight;
+                }
+              })
+              .catch(function(err) {
+                var msg = err && err.message ? err.message : String(err);
+                if (statusEl) statusEl.textContent = "Failed: " + msg;
+                if (con) {
+                  con.append("[-] [Valkyrie Forge] Error: " + msg + "\n");
+                  con.scrollTop = con.scrollHeight;
+                }
+                alert("Valkyrie Forge error: " + msg);
+              });
           };
           reader.onerror = function() {
             if (statusEl) statusEl.textContent = "Error reading file";
