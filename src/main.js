@@ -76,11 +76,19 @@ window.onunhandledrejection = function (event) {
   setHostFailedStatus();
 };
 
+const loadedScripts = new Set();
+
 function load_script(src) {
+  if (loadedScripts.has(src)) {
+    return Promise.resolve();
+  }
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = src;
-    script.onload = resolve;
+    script.onload = () => {
+      loadedScripts.add(src);
+      resolve();
+    };
     script.onerror = () => {
       reject(new Error(`Failed to load script: ${src}`));
     };

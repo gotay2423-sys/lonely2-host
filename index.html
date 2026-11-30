@@ -1190,9 +1190,17 @@
           }
           var xhr = new XMLHttpRequest();
           xhr.open("POST", "http://127.0.0.1:9021/", true);
-          xhr.setRequestHeader("Content-Type", "application/octet-stream");
           xhr.timeout = 10000;
           xhr.onload = function() {
+            if (xhr.status >= 400) {
+              var errText = "ELFLDR rejected " + name + " (HTTP " + xhr.status + ")";
+              if (con) {
+                con.append("[-] " + errText + "\n");
+                con.scrollTop = con.scrollHeight;
+              }
+              reject(new Error(errText));
+              return;
+            }
             if (con) {
               con.append("[+] Successfully delivered " + name + " to ELFLDR on port 9021!\n");
               con.scrollTop = con.scrollHeight;
