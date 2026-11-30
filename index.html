@@ -858,7 +858,7 @@
 
         <h1 class="gow-title">LONELY 2</h1>
         <div class="gow-subtitle">&#9876; GOD OF WAR EDITION &#9876;</div>
-        <p class="gow-tagline">PS4 EXPLOIT SUITE &bull; FW 9.00 &ndash; 12.02+ &bull; CLEAN LOADER</p>
+        <p class="gow-tagline">PS4 EXPLOIT SUITE &bull; FW 9.00 &ndash; 12.02+</p>
       </div>
 
       <!-- Status Badges -->
@@ -898,7 +898,7 @@
       <div class="payload-section" id="payloadSection">
         <div class="payload-header">
           <span class="payload-title">&#9876; Armory of the Nine Realms</span>
-          <span class="payload-subtitle">ELFLDR on port 9021 &middot; Clean Mode &amp; Payload Dispatch</span>
+          <span class="payload-subtitle">ELFLDR on port 9021 &middot; Select payload to dispatch</span>
         </div>
 
         <!-- Live Search Bar -->
@@ -939,10 +939,10 @@
           <div class="payload-card card-featured" data-realm="midgard">
             <div class="p-info">
               <span class="realm-tag crimson">Midgard &bull; System</span>
-              <div class="p-name">Clean Boot Mode</div>
-              <div class="p-desc">ELFLDR daemon listening on port 9021 without injecting payloads</div>
+              <div class="p-name">nexHEN</div>
+              <div class="p-desc">PS4 Homebrew Enabler &amp; Debug Settings</div>
             </div>
-            <button class="btn-send btn-featured" data-action="clean">ACTIVE</button>
+            <button class="btn-send btn-featured" data-payload="nexHEN-ps4.elf">SEND</button>
           </div>
 
           <div class="payload-card" data-realm="midgard">
@@ -1226,10 +1226,6 @@
             var payloadFile = btn.getAttribute("data-payload");
             var action = btn.getAttribute("data-action");
 
-            if (action === "clean") {
-              alert("Clean Boot Mode Active:\n\nELFLDR is listening on port 9021 without injecting any payloads. Ready for remote or custom dispatch.");
-              return;
-            }
             if (action === "netcat") {
               alert("Remote Netcat Payload Loader:\n\nSend any payload from your PC/phone using Netcat:\n\nnc <PS4_IP> 9021 < payload.bin\n\nOr use Valkyrie Forge below to load files directly in this browser!");
               return;

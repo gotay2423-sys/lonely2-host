@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# Lonely Host PS4 Offline Cache v1.3 - Manual Run Exploit (No Auto-Load)
+# Lonely Host PS4 Offline Cache v1.4 - Added nexHEN-ps4.elf
 # 2026-11-29
 
 CACHE:
@@ -16,6 +16,7 @@ src/lapse.js
 src/worker.js
 src/ps4/impl.js
 src/ps4/payload.bin
+payloads/nexHEN-ps4.elf
 
 NETWORK:
 *
