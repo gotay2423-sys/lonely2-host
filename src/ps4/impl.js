@@ -155,18 +155,18 @@ async function post_jailbreak() {
   logger.info('PS4 Kernel is fully unlocked and ready!');
   logger.info('System is clean. Choose nexHEN or GoldHEN in the Armory below.');
 
-  if (typeof window.onJailbreakComplete === 'function') {
-    window.onJailbreakComplete();
-  } else if (typeof window.onElfldrReady === 'function') {
-    window.onElfldrReady();
+  if (typeof self.onJailbreakComplete === 'function') {
+    self.onJailbreakComplete();
+  } else if (typeof self.onElfldrReady === 'function') {
+    self.onElfldrReady();
   }
 }
 
 async function load_bin(target = 'payloads/nexHEN.bin', name = 'nexHEN') {
-  return window.launchPayloadDirect(target, name);
+  return self.launchPayloadDirect(target, name);
 }
 
-window.launchPayloadDirect = async function(data, name = 'Payload') {
+self.launchPayloadDirect = async function(data, name = 'Payload') {
   let bin_u8 = data;
   if (typeof data === 'string') {
     bin_u8 = await load_file(data);
@@ -205,18 +205,20 @@ window.launchPayloadDirect = async function(data, name = 'Payload') {
   mem.free(pthread_addr_addr);
 
   if (name.toLowerCase().indexOf('elfldr') !== -1) {
-    window.isElfldrRunning = true;
-    const elfldrStatus = document.getElementById('elfldrStatus');
-    if (elfldrStatus) {
-      elfldrStatus.textContent = 'ELFLDR: LISTENING (:9021)';
-      elfldrStatus.style.color = '#00f3ff';
-      elfldrStatus.style.borderColor = '#00f3ff';
+    self.isElfldrRunning = true;
+    if (typeof document !== 'undefined') {
+      const elfldrStatus = document.getElementById('elfldrStatus');
+      if (elfldrStatus) {
+        elfldrStatus.textContent = 'ELFLDR: LISTENING (:9021)';
+        elfldrStatus.style.color = '#00f3ff';
+        elfldrStatus.style.borderColor = '#00f3ff';
+      }
     }
     logger.info('PS4 elfldr is now listening on port 9021 for remote PC connections!');
   }
 
-  if (typeof window.showJbSuccessPopup === 'function') {
-    window.showJbSuccessPopup(`${name} Active &bull; Native Thread ${pthread_id}`);
+  if (typeof self.showJbSuccessPopup === 'function') {
+    self.showJbSuccessPopup(`${name} Active &bull; Native Thread ${pthread_id}`);
   }
   return pthread_id;
 };
