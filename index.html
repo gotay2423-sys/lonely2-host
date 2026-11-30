@@ -1241,7 +1241,7 @@
             btn.textContent = "SENDING...";
             fetch("./payloads/" + payloadFile, { cache: "no-store" })
               .then(function(res) {
-                if (!res.ok) throw new Error("File not found on host");
+                if (!res.ok) throw new Error("HOST_FETCH_FAILED: HTTP " + res.status);
                 return res.arrayBuffer();
               })
               .then(function(buf) {
@@ -1255,7 +1255,12 @@
                 }, 3000);
               })
               .catch(function(err) {
-                alert("Payload '" + payloadFile + "' is not on the host server.\n\nPlease drop your " + payloadFile + " into the Valkyrie Forge box below to dispatch it directly to port 9021!");
+                var msg = err && err.message ? err.message : String(err);
+                if (msg.indexOf("HOST_FETCH_FAILED") === 0) {
+                  alert("Payload '" + payloadFile + "' could not be loaded from host (" + msg + ").\n\nYou can also drop it into Valkyrie Forge below.");
+                } else {
+                  alert("Could not connect to ELFLDR on 127.0.0.1:9021 (" + msg + ").\n\nMake sure you click RUN EXPLOIT first so elfldr is listening on port 9021.");
+                }
                 btn.textContent = "SEND";
                 btn.disabled = false;
               });
