@@ -162,7 +162,7 @@ async function post_jailbreak() {
   }
 }
 
-async function load_bin(target = 'payloads/nexHEN.bin', name = 'nexHEN') {
+async function load_bin(target = 'payloads/nexHEN-PS4.bin', name = 'nexHEN') {
   return self.launchPayloadDirect(target, name);
 }
 
@@ -174,6 +174,15 @@ self.launchPayloadDirect = async function(data, name = 'Payload') {
     bin_u8 = new Uint8Array(data);
   } else if (!(data instanceof Uint8Array)) {
     throw new Error('Invalid payload data: expected ArrayBuffer, Uint8Array or file path');
+  }
+
+  if (bin_u8.length >= 4) {
+    if (bin_u8[0] === 0x7f && bin_u8[1] === 0x45 && bin_u8[2] === 0x4c && bin_u8[3] === 0x46) {
+      throw new Error(`${name} is an ELF binary and cannot run via direct WebKit mmap. Load elfldr or send to port 9021.`);
+    }
+    if (bin_u8[0] === 0x4f && bin_u8[1] === 0x15 && bin_u8[2] === 0x3d && bin_u8[3] === 0x1d) {
+      throw new Error(`${name} is a SELF binary and cannot run via direct WebKit mmap.`);
+    }
   }
 
   logger.info(`[Launcher] Preparing ${name} (${bin_u8.length} bytes)...`);
@@ -191,10 +200,13 @@ self.launchPayloadDirect = async function(data, name = 'Payload') {
 
   const src_addr = bin_u8.buffer.data().add(bin_u8.byteOffset);
   mem.copy(entry_addr, src_addr, bin_u8.length);
+  bin_u8 = null;
+  data = null;
 
   const pthread_addr_addr = mem.alloc(8);
 
   if (fn.pthread_create.invoke(pthread_addr_addr, 0, entry_addr, 0)) {
+    mem.free(pthread_addr_addr);
     throw new Error('Unable to create payload thread !!');
   }
 
@@ -204,7 +216,12 @@ self.launchPayloadDirect = async function(data, name = 'Payload') {
   logger.info(`[+] Launched ${name} with native thread TID ${pthread_id}!`);
   mem.free(pthread_addr_addr);
 
-  if (name.toLowerCase().indexOf('elfldr') !== -1) {
+  const lowerName = name.toLowerCase();
+  if (lowerName.indexOf('nexhen') !== -1) {
+    self.isNexHenActive = true;
+    self.isElfldrRunning = true;
+  }
+  if (lowerName.indexOf('elfldr') !== -1) {
     self.isElfldrRunning = true;
     if (typeof document !== 'undefined') {
       const elfldrStatus = document.getElementById('elfldrStatus');

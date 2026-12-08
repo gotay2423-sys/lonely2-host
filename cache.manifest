@@ -1,6 +1,6 @@
 CACHE MANIFEST
-# Lonely Host PS4 Offline Cache v2.3 - Full Armory Expansion & Multi-Protocol Dispatch
-# 2026-11-30-v2.3
+# Lonely Host PS4 Offline Cache v2.4 - Core Host + nexHEN v1.00 (Minimal Footprint)
+# 2026-12-08-v2.4
 
 CACHE:
 index.html
@@ -15,30 +15,8 @@ src/kernel.js
 src/lapse.js
 src/worker.js
 src/ps4/impl.js
-src/ps4/payload.bin
-payloads/nexHEN.bin
-payloads/nexHEN-ps4.elf
-payloads/goldhen.bin
-payloads/goldhen.elf
+payloads/nexHEN-PS4.bin
 payloads/elfldr.bin
-payloads/ps4-ftp.bin
-payloads/ps4debug-ng_v1.3.4.bin
-payloads/ps4-kernel-dumper.bin
-payloads/ps4-module-dumper.bin
-payloads/ps4-backup.bin
-payloads/ps4-restore.bin
-payloads/ps4-disable-updates.bin
-payloads/ps4-enable-updates.bin
-payloads/ps4-history-blocker.bin
-payloads/ps4-app2usb.bin
-payloads/WebRTE.bin
-payloads/ps4-permanent-uart.bin
-payloads/ps4-southbridge-detector.bin
-payloads/ps4-pup-decrypt.bin
-payloads/ps4-exit-idu.bin
-payloads/ps4-rif-renamer.bin
-payloads/ps4-websrv.bin
-payloads/ps4-disable-aslr.bin
 
 NETWORK:
 *

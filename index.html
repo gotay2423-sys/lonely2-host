@@ -988,7 +988,7 @@
               <div class="p-name">nexHEN</div>
               <div class="p-desc">PS4 Homebrew Enabler &amp; Debug Settings</div>
             </div>
-            <button class="btn-send btn-featured" data-payload="nexHEN.bin" data-name="nexHEN">SEND</button>
+            <button class="btn-send btn-featured" data-payload="nexHEN-PS4.bin" data-elf="nexHEN-PS4.elf" data-name="nexHEN">SEND</button>
           </div>
 
           <div class="payload-card" data-realm="midgard">
@@ -1262,8 +1262,9 @@
         } catch(e) {}
 
         // Probe for active daemons in case system was already jailbroken
+        window._daemonProbeDone = false;
         setTimeout(function() {
-          probePort(9021, 1500).then(function(active9021) {
+          probePort(9021, 1200).then(function(active9021) {
             if (active9021) {
               window.isElfldrReady = true;
               window.isJailbroken = true;
@@ -1279,21 +1280,36 @@
                 hostStatus.style.color = '#00ffaa';
                 hostStatus.style.borderColor = '#00ffaa';
               }
-            } else {
-              probePort(9090, 1500).then(function(active9090) {
-                if (active9090) {
-                  window.isJailbroken = true;
-                  var hostStatus = document.getElementById('hostStatus');
-                  if (hostStatus && hostStatus.textContent.indexOf('RUNNING') === -1) {
-                    hostStatus.textContent = 'BINLOADER: ACTIVE (:9090)';
-                    hostStatus.style.color = '#00ffaa';
-                    hostStatus.style.borderColor = '#00ffaa';
-                  }
-                }
-              });
+              var runBtn = document.getElementById('runBtn');
+              if (runBtn) {
+                runBtn.textContent = 'JAILBROKEN';
+                runBtn.classList.add('btn-success');
+              }
             }
+            return probePort(9090, 1200).then(function(active9090) {
+              if (active9090) {
+                window.isJailbroken = true;
+                if (active9021) {
+                  window.isNexHenActive = true;
+                }
+                var hostStatus = document.getElementById('hostStatus');
+                if (hostStatus && hostStatus.textContent.indexOf('RUNNING') === -1 && !active9021) {
+                  hostStatus.textContent = 'BINLOADER: ACTIVE (:9090)';
+                  hostStatus.style.color = '#00ffaa';
+                  hostStatus.style.borderColor = '#00ffaa';
+                }
+                var runBtn = document.getElementById('runBtn');
+                if (runBtn) {
+                  runBtn.textContent = 'JAILBROKEN';
+                  runBtn.classList.add('btn-success');
+                }
+              }
+              window._daemonProbeDone = true;
+            });
+          }).catch(function() {
+            window._daemonProbeDone = true;
           });
-        }, 1000);
+        }, 800);
       });
 
       // God of War Favor Success Notification Popup
@@ -1551,20 +1567,13 @@
       }
 
       // Universal Multi-Route Payload Dispatcher
+      // Prefer out-of-process ELFLDR (:9021) or Binloader (:9090) over in-WebKit mmap
       async function executeOrDispatchPayload(buf, name) {
         var con = document.getElementById("console");
         var bytes = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf);
+        var isElf = bytes.length >= 4 && bytes[0] === 0x7f && bytes[1] === 0x45 && bytes[2] === 0x4c && bytes[3] === 0x46;
 
-        // Route 1: Native In-Memory Execution (Direct kernel thread injection on-console)
-        if (typeof window.launchPayloadDirect === 'function' && window.isJailbroken) {
-          if (con) {
-            con.append("[+] Launching " + name + " via direct in-memory kernel execution...\n");
-            con.scrollTop = con.scrollHeight;
-          }
-          return window.launchPayloadDirect(buf, name);
-        }
-
-        // Route 2: ELFLDR Port 9021 (REST ELF payload runner)
+        // Route 1: ELFLDR Port 9021 (REST ELF payload runner — safest, outside WebKit)
         var is9021Ready = await probePort(9021, 1200);
         if (is9021Ready) {
           if (con) {
@@ -1576,15 +1585,29 @@
           return dispatchBytesTo9021(bytes, name);
         }
 
-        // Route 3: GoldHEN / nexHEN Binloader on Port 9090
-        var is9090Ready = await probePort(9090, 1200);
-        if (is9090Ready) {
+        // Route 2: GoldHEN / nexHEN Binloader on Port 9090 (raw .bin only)
+        if (!isElf) {
+          var is9090Ready = await probePort(9090, 1200);
+          if (is9090Ready) {
+            if (con) {
+              con.append("[+] Binloader detected on port 9090! Dispatching binary...\n");
+              con.scrollTop = con.scrollHeight;
+            }
+            window.isJailbroken = true;
+            return dispatchBytesTo9090(bytes, name);
+          }
+        }
+
+        // Route 3: Native In-Memory Execution (initial post-jailbreak .bin bootstrap)
+        if (typeof window.launchPayloadDirect === 'function' && window.isJailbroken) {
+          if (isElf) {
+            throw new Error(name + " is an ELF binary and ELFLDR (:9021) is not active yet. Load nexHEN or elfldr first.");
+          }
           if (con) {
-            con.append("[+] Binloader detected on port 9090! Dispatching binary...\n");
+            con.append("[+] Launching " + name + " via direct in-memory kernel execution...\n");
             con.scrollTop = con.scrollHeight;
           }
-          window.isJailbroken = true;
-          return dispatchBytesTo9090(bytes, name);
+          return window.launchPayloadDirect(bytes, name);
         }
 
         throw new Error("PS4 Kernel is locked. Please click RUN EXPLOIT first to unlock the system!");
@@ -1596,6 +1619,10 @@
         buttons.forEach(function(btn) {
           btn.addEventListener("click", function() {
             var payloadFile = btn.getAttribute("data-payload");
+            var elfFile = btn.getAttribute("data-elf");
+            if (elfFile && window.isElfldrReady) {
+              payloadFile = elfFile;
+            }
             var payloadName = btn.getAttribute("data-name") || (payloadFile ? payloadFile.replace(/\.(bin|elf)$/i, '') : 'Payload');
             var action = btn.getAttribute("data-action");
 
@@ -1605,6 +1632,12 @@
             }
 
             if (!payloadFile || btn.disabled) return;
+
+            if (payloadName.toLowerCase() === "nexhen" && window.isNexHenActive) {
+              if (!confirm("nexHEN is already active. Re-launching it can cause a freeze or kernel panic. Continue anyway?")) {
+                return;
+              }
+            }
 
             var origText = btn.textContent;
             btn.disabled = true;
@@ -1616,7 +1649,7 @@
               con.scrollTop = con.scrollHeight;
             }
 
-            fetch("./payloads/" + payloadFile, { cache: "no-store" })
+            fetch("./payloads/" + payloadFile)
               .then(function(res) {
                 if (!res.ok) throw new Error("HOST_FETCH_FAILED: HTTP " + res.status);
                 return res.arrayBuffer();
@@ -1625,6 +1658,10 @@
                 return executeOrDispatchPayload(buf, payloadName);
               })
               .then(function(tid) {
+                if (payloadName.toLowerCase() === "nexhen") {
+                  window.isNexHenActive = true;
+                  window.isElfldrReady = true;
+                }
                 btn.textContent = "ACTIVE";
                 if (con) {
                   con.append("[+] " + payloadName + " is active in kernel (" + (tid || "Delivered") + ")!\n");

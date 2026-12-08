@@ -135,6 +135,25 @@ let exploitStarted = false;
 
 async function startExploit() {
   if (exploitStarted) return;
+
+  if (window.isJailbroken) {
+    logger.info('System is already jailbroken. Skipping kernel exploit to prevent panic.');
+    if (typeof window.onJailbreakComplete === 'function') window.onJailbreakComplete();
+    return;
+  }
+
+  if (typeof probePort === 'function') {
+    const active9021 = await probePort(9021, 900);
+    const active9090 = active9021 ? true : await probePort(9090, 900);
+    if (active9021 || active9090) {
+      window.isJailbroken = true;
+      if (active9021) window.isElfldrReady = true;
+      logger.info('Active payload daemon detected. Skipping kernel exploit to prevent panic.');
+      if (typeof window.onJailbreakComplete === 'function') window.onJailbreakComplete();
+      return;
+    }
+  }
+
   exploitStarted = true;
 
   if (runBtn) {
@@ -195,30 +214,46 @@ if (autoJbToggle) {
 }
 
 if (isAutoRun && runBtn && !runBtn.disabled) {
-  let countdown = 3;
-  logger.info(`Auto-run enabled. Starting in ${countdown}s... (Click button to cancel)`);
-  runBtn.textContent = `STARTING IN ${countdown}s (CANCEL)`;
-
-  const cancelAutoRun = () => {
-    if (autoRunTimer) {
-      clearInterval(autoRunTimer);
-      autoRunTimer = null;
-      runBtn.textContent = 'RUN EXPLOIT';
-      logger.info('Auto-run cancelled by user.');
+  const beginAutoRunCountdown = () => {
+    if (window.isJailbroken || exploitStarted) {
+      logger.info('System is already jailbroken; skipping auto-run.');
+      return;
     }
+
+    let countdown = 3;
+    logger.info(`Auto-run enabled. Starting in ${countdown}s... (Click button to cancel)`);
+    runBtn.textContent = `STARTING IN ${countdown}s (CANCEL)`;
+
+    const cancelAutoRun = () => {
+      if (autoRunTimer) {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+        runBtn.textContent = 'RUN EXPLOIT';
+        logger.info('Auto-run cancelled by user.');
+      }
+    };
+
+    runBtn.addEventListener('click', cancelAutoRun, { once: true });
+
+    autoRunTimer = setInterval(() => {
+      countdown--;
+      if (countdown > 0) {
+        runBtn.textContent = `STARTING IN ${countdown}s (CANCEL)`;
+      } else {
+        clearInterval(autoRunTimer);
+        autoRunTimer = null;
+        runBtn.removeEventListener('click', cancelAutoRun);
+        startExploit();
+      }
+    }, 1000);
   };
 
-  runBtn.addEventListener('click', cancelAutoRun, { once: true });
-
-  autoRunTimer = setInterval(() => {
-    countdown--;
-    if (countdown > 0) {
-      runBtn.textContent = `STARTING IN ${countdown}s (CANCEL)`;
+  const waitForProbe = (attempts) => {
+    if (window._daemonProbeDone || attempts <= 0) {
+      beginAutoRunCountdown();
     } else {
-      clearInterval(autoRunTimer);
-      autoRunTimer = null;
-      runBtn.removeEventListener('click', cancelAutoRun);
-      startExploit();
+      setTimeout(() => waitForProbe(attempts - 1), 250);
     }
-  }, 1000);
+  };
+  setTimeout(() => waitForProbe(12), 500);
 }
