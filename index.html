@@ -997,7 +997,7 @@
               <div class="p-name">GoldHEN</div>
               <div class="p-desc">Homebrew Enabler, Debug Settings &amp; Plugin Loader</div>
             </div>
-            <button class="btn-send" data-payload="goldhen.bin" data-name="GoldHEN">SEND</button>
+            <button class="btn-send" data-payload="goldhen.bin" data-elf="goldhen.elf" data-name="GoldHEN">SEND</button>
           </div>
 
           <div class="payload-card" data-realm="midgard">
@@ -1261,6 +1261,23 @@
           }
         } catch(e) {}
 
+        // Mixed-content warning on HTTPS PS4 WebKit (blocks http://127.0.0.1:9021/:9090 XHRs)
+        if (window.location.protocol === 'https:' && navigator.userAgent.indexOf('PlayStation 4') !== -1) {
+          var conEl = document.getElementById('console');
+          if (conEl) {
+            conEl.append("[!] WARNING: Loaded over HTTPS on PS4 WebKit. Local http://127.0.0.1:9021/:9090 probes may be blocked by mixed-content policy. Prefer http:// LAN hosting (host.py --http) for full ELFLDR/Binloader routing.\n");
+            conEl.scrollTop = conEl.scrollHeight;
+          }
+        }
+
+        // Defer boot port-probe XHRs when auto-run is enabled to keep WebKit heap clean before arw.init()
+        var autoRunEnabled = false;
+        try { autoRunEnabled = localStorage.getItem('lonely2_auto_run') === '1'; } catch (_) {}
+        if (autoRunEnabled) {
+          window._daemonProbeDone = true;
+          return;
+        }
+
         // Probe for active daemons in case system was already jailbroken
         window._daemonProbeDone = false;
         setTimeout(function() {
@@ -1479,11 +1496,16 @@
         });
       }
 
-      // Payload Dispatcher to Port 9021
+      // Payload Dispatcher to Port 9021 (true ELF binaries only)
       function dispatchBytesTo9021(bytes, name) {
         return new Promise(function(resolve, reject) {
           var con = document.getElementById("console");
-          var payloadBytes = wrapBinInElf(bytes);
+          var payloadBytes = (bytes instanceof Uint8Array) ? bytes : new Uint8Array(bytes);
+          var isElf = payloadBytes.length >= 4 && payloadBytes[0] === 0x7f && payloadBytes[1] === 0x45 && payloadBytes[2] === 0x4c && payloadBytes[3] === 0x46;
+          if (!isElf) {
+            reject(new Error(name + " is a raw .bin payload and cannot be dispatched as an ELF to ELFLDR (:9021)."));
+            return;
+          }
           if (con) {
             con.append("[+] Dispatching " + name + " (" + payloadBytes.length + " bytes) to ELFLDR on port 9021...\n");
             con.scrollTop = con.scrollHeight;
@@ -1566,43 +1588,42 @@
         });
       }
 
-      // Universal Multi-Route Payload Dispatcher
-      // Prefer out-of-process ELFLDR (:9021) or Binloader (:9090) over in-WebKit mmap
+      // Universal Multi-Route Payload Dispatcher (strict ABI routing by magic bytes)
+      // - True \x7fELF -> ELFLDR (:9021) only
+      // - Raw flat .bin -> Binloader (:9090) or direct in-memory mmap+pthread_create
       async function executeOrDispatchPayload(buf, name) {
         var con = document.getElementById("console");
         var bytes = (buf instanceof Uint8Array) ? buf : new Uint8Array(buf);
         var isElf = bytes.length >= 4 && bytes[0] === 0x7f && bytes[1] === 0x45 && bytes[2] === 0x4c && bytes[3] === 0x46;
 
-        // Route 1: ELFLDR Port 9021 (REST ELF payload runner — safest, outside WebKit)
-        var is9021Ready = await probePort(9021, 1200);
-        if (is9021Ready) {
-          if (con) {
-            con.append("[+] ELFLDR detected on port 9021! Dispatching payload...\n");
-            con.scrollTop = con.scrollHeight;
-          }
-          window.isJailbroken = true;
-          window.isElfldrReady = true;
-          return dispatchBytesTo9021(bytes, name);
-        }
-
-        // Route 2: GoldHEN / nexHEN Binloader on Port 9090 (raw .bin only)
-        if (!isElf) {
-          var is9090Ready = await probePort(9090, 1200);
-          if (is9090Ready) {
+        if (isElf) {
+          // Route 1: True ELF -> ELFLDR Port 9021
+          var is9021Ready = await probePort(9021, 1200);
+          if (is9021Ready) {
             if (con) {
-              con.append("[+] Binloader detected on port 9090! Dispatching binary...\n");
+              con.append("[+] ELFLDR detected on port 9021! Dispatching ELF...\n");
               con.scrollTop = con.scrollHeight;
             }
             window.isJailbroken = true;
-            return dispatchBytesTo9090(bytes, name);
+            window.isElfldrReady = true;
+            return dispatchBytesTo9021(bytes, name);
           }
+          throw new Error(name + " is an ELF binary and ELFLDR (:9021) is not active yet. Load nexHEN or elfldr first.");
+        }
+
+        // Route 2: Raw .bin -> GoldHEN / nexHEN Binloader on Port 9090
+        var is9090Ready = await probePort(9090, 1200);
+        if (is9090Ready) {
+          if (con) {
+            con.append("[+] Binloader detected on port 9090! Dispatching binary...\n");
+            con.scrollTop = con.scrollHeight;
+          }
+          window.isJailbroken = true;
+          return dispatchBytesTo9090(bytes, name);
         }
 
         // Route 3: Native In-Memory Execution (initial post-jailbreak .bin bootstrap)
         if (typeof window.launchPayloadDirect === 'function' && window.isJailbroken) {
-          if (isElf) {
-            throw new Error(name + " is an ELF binary and ELFLDR (:9021) is not active yet. Load nexHEN or elfldr first.");
-          }
           if (con) {
             con.append("[+] Launching " + name + " via direct in-memory kernel execution...\n");
             con.scrollTop = con.scrollHeight;
@@ -1824,9 +1845,9 @@
 
         if (resetCacheBtn) {
           resetCacheBtn.addEventListener("click", async function() {
-            if (resetCacheText) resetCacheText.textContent = "RESETTING...";
+            if (resetCacheText) resetCacheText.textContent = "UPDATING...";
             if (resetCacheLed) resetCacheLed.className = "led led-yellow";
-            logCache("[*] Clearing offline caches and service worker...");
+            logCache("[*] Refreshing offline cache & clearing storage...");
 
             try {
               if ("caches" in window) {
@@ -1850,16 +1871,20 @@
                 try { localStorage.setItem("lonely2_auto_run", autoRunPref); } catch (_) {}
               }
 
-              if (resetCacheText) resetCacheText.textContent = "CLEARED!";
+              if (window.applicationCache) {
+                try { window.applicationCache.update(); } catch (_) {}
+                logCache("[i] AppCache update requested. Note: to fully wipe PS4 AppCache, clear Website Data in PS4 Browser Settings.");
+              }
+
+              if (resetCacheText) resetCacheText.textContent = "REFRESHED";
               if (resetCacheLed) resetCacheLed.className = "led led-green";
-              logCache("[+] Cache cleared! Reloading fresh from server...");
 
               setTimeout(function() {
                 var baseUrl = window.location.origin + window.location.pathname;
-                window.location.replace(baseUrl + "?nocache=" + Date.now());
-              }, 700);
+                window.location.replace(baseUrl);
+              }, 900);
             } catch (err) {
-              logCache("[-] Failed to reset cache: " + err.message);
+              logCache("[-] Failed to refresh cache: " + err.message);
               if (resetCacheText) resetCacheText.textContent = "RESET ERROR";
               if (resetCacheLed) resetCacheLed.className = "led led-red";
             }

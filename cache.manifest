@@ -1,6 +1,6 @@
 CACHE MANIFEST
-# Lonely Host PS4 Offline Cache v2.4 - Core Host + nexHEN v1.00 (Minimal Footprint)
-# 2026-12-08-v2.4
+# Lonely Host PS4 Offline Cache v2.5 - Core Host + nexHEN/GoldHEN (.elf & .bin)
+# 2026-12-10-v2.5
 
 CACHE:
 index.html
@@ -16,6 +16,9 @@ src/lapse.js
 src/worker.js
 src/ps4/impl.js
 payloads/nexHEN-PS4.bin
+payloads/nexHEN-PS4.elf
+payloads/goldhen.bin
+payloads/goldhen.elf
 payloads/elfldr.bin
 
 NETWORK:
