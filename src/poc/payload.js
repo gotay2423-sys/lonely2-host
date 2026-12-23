@@ -11,12 +11,8 @@ function poc_notify(request) {
 }
 
 function poc_run() {
-  const request = malloc(0xc30);
-
-  write32(request + 0x10, 0xffffffff);
-  write32(request + 0x2c, 1);
-  write_string(request + 0x2d, 'Squids Userland. @motosquid');
-  write_string(request + 0x42d, 'cxml://psnotification/tex_icon_system');
-
-  return [poc_notify(request)];
+  // boot.js prepends getpid. The lseek call uses three non-zero/controlled arguments on a
+  // deliberately invalid fd: it must return -1 (EBADF) without touching memory, proving that
+  // the ROP register setup and the runtime-discovered libkernel syscall gadget work on 14.20.
+  return [poc_syscall(SYSCALL.lseek, [0x7fffffff, 0x1000, 0])];
 }

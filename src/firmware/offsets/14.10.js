@@ -5,7 +5,7 @@
 //#region 14.10
 const OFFSETS = {
   firmware: '14.10',
-  calibrated: true,
+  calibrated: false,
 
   wk_client_ap: 0x324db28,
   wk_function_ap: 0x3145ab0,
@@ -14,6 +14,7 @@ const OFFSETS = {
   wk_pivot: 0x2ab821e,
   wk_capture: 0x2ab81fb,
   wk_ret: 0x1750,
+  wk_client_font_property_changed: 0x1750, // = wk_ret (shared empty vtable stub); required by elnino chain
   wk_pop_rax_ret: 0x3c71e,
   wk_pop_rdi_ret: 0x288b2,
   wk_pop_rsi_ret: 0x1ee7a,

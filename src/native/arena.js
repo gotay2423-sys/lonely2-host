@@ -1,7 +1,5 @@
 //#region Arena
-// 0xc000..0xcfff is the per-call result region (<=512 call slots); starting
-// the heap at 0xd000 leaves 76 KiB of the 128 KiB stage for probe buffers.
-const HEAP_OFFSET = 0xd000;
+const HEAP_OFFSET = 0x10000;
 
 let heap_top = HEAP_OFFSET;
 
